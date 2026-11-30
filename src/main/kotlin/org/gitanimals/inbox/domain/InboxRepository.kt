@@ -35,4 +35,8 @@ interface InboxRepository : JpaRepository<Inbox, Long> {
         flushAutomatically = true,
     )
     fun deleteExpiredInboxes(@Param("expirationDate") expirationDate: Instant)
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from inbox as i where i.userId = :userId")
+    fun deleteAllByUserId(@Param("userId") userId: Long)
 }

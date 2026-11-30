@@ -1,5 +1,6 @@
 package org.gitanimals.identity.controller
 
+import org.gitanimals.identity.app.DeleteUserFacade
 import org.gitanimals.identity.app.Token
 import org.gitanimals.identity.app.UserFacade
 import org.gitanimals.identity.controller.request.UsernameUpdateRequest
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*
 class UserController(
     private val userFacade: UserFacade,
     private val userService: UserService,
+    private val deleteUserFacade: DeleteUserFacade,
 ) {
 
     @ResponseStatus(HttpStatus.OK)
@@ -23,6 +25,14 @@ class UserController(
     ): UserResponse {
         val user = userFacade.getUserByToken(Token.from(token))
         return UserResponse.from(user)
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @DeleteMapping("/users")
+    fun deleteUserByToken(
+        @RequestHeader(HttpHeaders.AUTHORIZATION) token: String,
+    ) {
+        deleteUserFacade.deleteUser(Token.from(token))
     }
 
     @ResponseStatus(HttpStatus.OK)

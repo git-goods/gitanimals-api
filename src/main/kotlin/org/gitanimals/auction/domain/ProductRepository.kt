@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Lock
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 
@@ -60,4 +61,14 @@ interface ProductRepository : JpaRepository<Product, Long> {
         @Param("personaType") personaType: String,
         limit: Pageable,
     ): Page<Product>
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(
+        """
+        delete from product as p where
+          p.sellerId = :sellerId
+          and p.state in (ProductState.ON_SALE, ProductState.WAIT_DELETE)
+        """
+    )
+    fun deleteAllUnsoldBySellerId(@Param("sellerId") sellerId: Long)
 }

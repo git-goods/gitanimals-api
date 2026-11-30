@@ -85,6 +85,12 @@ class RefreshTokenFacade(
         }?.key ?: throw IllegalArgumentException("Cannot create refresh token")
     }
 
+    fun deleteRefreshToken(userId: Long) {
+        val key = "refresh:$userId"
+
+        redisTemplate.opsForValue().getAndDelete(key)?.let { redisTemplate.delete(it) }
+    }
+
     data class RefreshToken(
         val key: String,
         val userId: Long,

@@ -18,7 +18,7 @@ class UserFacade(
             throw AUTHORIZATION_EXCEPTION
         }
 
-        return userService.getUserById(userId)
+        return userService.findUserById(userId) ?: throw AUTHORIZATION_EXCEPTION
     }
 
     fun decreasePoint(token: Token, idempotencyKey: String, point: Long) {

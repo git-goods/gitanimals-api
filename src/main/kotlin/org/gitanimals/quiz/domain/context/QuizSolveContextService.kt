@@ -92,4 +92,11 @@ class QuizSolveContextService(
             pageable = PageRequest.of(0, size),
         )
     }
+
+    @Transactional
+    fun deleteAllByUserId(userId: Long) {
+        val quizSolveContexts = quizSolveContextRepository.findAllByUserId(userId)
+
+        quizSolveContextRepository.deleteAll(quizSolveContexts)
+    }
 }

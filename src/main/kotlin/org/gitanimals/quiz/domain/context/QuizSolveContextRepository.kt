@@ -41,4 +41,6 @@ interface QuizSolveContextRepository : JpaRepository<QuizSolveContext, Long> {
         lastId: Long,
         pageable: Pageable,
     ): List<QuizSolveContext>
+
+    fun findAllByUserId(userId: Long): List<QuizSolveContext>
 }

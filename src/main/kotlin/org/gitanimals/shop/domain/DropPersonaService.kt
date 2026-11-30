@@ -1,6 +1,7 @@
 package org.gitanimals.shop.domain
 
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class DropPersonaService(
@@ -14,4 +15,7 @@ class DropPersonaService(
     }
 
     fun deleteDropPersona(id: Long) = dropPersonaRepository.deleteById(id)
+
+    @Transactional
+    fun deleteAllByUserId(userId: Long) = dropPersonaRepository.deleteAllByDroppedUserId(userId)
 }

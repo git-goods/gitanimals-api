@@ -1,5 +1,7 @@
 package org.gitanimals.identity.domain
 
+import org.gitanimals.core.event.UserDeleted
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.orm.ObjectOptimisticLockingFailureException
 import org.springframework.retry.annotation.Retryable
@@ -11,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional
 class UserService(
     private val userRepository: UserRepository,
     private val userIdempotencyRepository: UserIdempotencyRepository,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     fun existsUser(username: String, entryPoint: EntryPoint): Boolean =
@@ -152,6 +155,15 @@ class UserService(
         user.setAuthenticationId(authenticationId)
     }
 
+    @Transactional
+    @Retryable(ObjectOptimisticLockingFailureException::class)
+    fun deleteUser(userId: Long) {
+        val user = getUserById(userId)
+
+        userRepository.delete(user)
+        eventPublisher.publishEvent(UserDeleted(userId))
+    }
+
     private fun requireIdempotency(idempotencyKey: String) {
         val userIdempotency =
             userIdempotencyRepository.findByIdOrNull(idempotencyKey)
@@ -173,7 +185,9 @@ class UserService(
         userRepository.findByNameAndEntryPoint(username, entryPoint)
             ?: throw IllegalArgumentException("Cannot find exists user by username \"$username\" and entryPoint: \"$entryPoint\"")
 
-    fun getUserById(userId: Long): User = userRepository.findByIdOrNull(userId)
+    fun findUserById(userId: Long): User? = userRepository.findByIdOrNull(userId)
+
+    fun getUserById(userId: Long): User = findUserById(userId)
         ?: throw IllegalArgumentException("Cannot find exists user by id \"$userId\"")
 
     private companion object {

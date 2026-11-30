@@ -65,4 +65,7 @@ class NotApprovedQuizService(
             pageable = PageRequest.of(0, size),
         )
     }
+
+    @Transactional
+    fun deleteAllByUserId(userId: Long) = notApprovedQuizRepository.deleteAllByUserId(userId)
 }
