@@ -12,7 +12,7 @@ import org.gitanimals.quiz.domain.core.Level
 
 @Entity
 @AggregateRoot
-@Table(name = "not_approval_quiz")
+@Table(name = "not_approval_quiz", indexes = [Index(columnList = "user_id")])
 class NotApprovedQuiz(
     @Id
     @Column(name = "id")

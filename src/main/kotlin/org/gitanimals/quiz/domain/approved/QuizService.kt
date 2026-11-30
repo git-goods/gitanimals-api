@@ -137,6 +137,9 @@ class QuizService(
         )
     }
 
+    @Transactional
+    fun anonymizeAllByUserId(userId: Long) = quizRepository.anonymizeAllByUserId(userId)
+
     companion object {
         private const val EVERY_1_HOURS = "0 0 * * * *"
     }

@@ -3,13 +3,14 @@ package org.gitanimals.shop.domain
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
+import jakarta.persistence.Index
 import jakarta.persistence.Table
 import org.gitanimals.identity.core.AggregateRoot
 import org.gitanimals.identity.core.IdGenerator
 
 @Entity
 @AggregateRoot
-@Table(name = "drop_persona")
+@Table(name = "drop_persona", indexes = [Index(columnList = "dropped_user_id")])
 class DropPersona(
     @Id
     @Column(name = "id")

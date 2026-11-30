@@ -57,6 +57,9 @@ class InboxService(
         inboxRepository.deleteExpiredInboxes(expirationDate)
     }
 
+    @Transactional
+    fun deleteAllByUserId(userId: Long) = inboxRepository.deleteAllByUserId(userId)
+
     companion object {
         private const val expirationDays = 30L
     }

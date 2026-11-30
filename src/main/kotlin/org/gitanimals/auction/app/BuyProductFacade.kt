@@ -47,9 +47,14 @@ class BuyProductFacade(
     }
 
     private fun publishSoldOutEvent(product: Product) {
-        val user = identityApi.getUserById(product.sellerId)
+        runCatching {
+            val user = identityApi.getUserById(product.sellerId)
 
-        sagaManager.startSync(InboxInputEvent.createSoldOutInbox(user.username, product))
+            sagaManager.startSync(InboxInputEvent.createSoldOutInbox(user.username, product))
+        }.onFailure {
+            // 구매가 끝난 뒤 판매자가 탈퇴했을 수 있다.
+            logger.warn("Fail to publish sold out event. productId: \"${product.id}\", sellerId: \"${product.sellerId}\"", it)
+        }
     }
 
     init {

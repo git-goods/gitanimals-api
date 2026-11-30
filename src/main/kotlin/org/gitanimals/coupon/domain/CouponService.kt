@@ -47,4 +47,7 @@ class CouponService(
     fun getCouponsByUserId(userId: Long): List<Coupon> {
         return couponRepository.findAllByUserId(userId)
     }
+
+    @Transactional
+    fun deleteAllByUserId(userId: Long) = couponRepository.deleteAllByUserId(userId)
 }

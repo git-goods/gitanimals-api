@@ -5,7 +5,9 @@ import org.gitanimals.quiz.domain.core.Language
 import org.gitanimals.quiz.domain.core.Level
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 
 interface NotApprovedQuizRepository : JpaRepository<NotApprovedQuiz, Long> {
 
@@ -29,4 +31,8 @@ interface NotApprovedQuizRepository : JpaRepository<NotApprovedQuiz, Long> {
         language: Language?,
         pageable: Pageable,
     ): List<NotApprovedQuiz>
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from NotApprovedQuiz as q where q.userId = :userId")
+    fun deleteAllByUserId(@Param("userId") userId: Long)
 }

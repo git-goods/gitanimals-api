@@ -194,4 +194,7 @@ class ProductService(
     fun getPersonaTypeResponses(): List<PersonaType> {
         TODO("Not yet implemented")
     }
+
+    @Transactional
+    fun deleteAllUnsoldBySellerId(sellerId: Long) = productRepository.deleteAllUnsoldBySellerId(sellerId)
 }

@@ -14,4 +14,8 @@ interface CouponRepository : JpaRepository<Coupon, Long> {
     fun existsByUserIdAndCode(userId: Long, code: String): Boolean
 
     fun findAllByUserId(userId: Long): List<Coupon>
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from coupon as c where c.userId = :userId")
+    fun deleteAllByUserId(@Param("userId") userId: Long)
 }

@@ -4,7 +4,9 @@ import jakarta.persistence.LockModeType
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Lock
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import java.time.LocalDate
 
 interface QuizSolveContextRepository : JpaRepository<QuizSolveContext, Long> {
@@ -41,4 +43,15 @@ interface QuizSolveContextRepository : JpaRepository<QuizSolveContext, Long> {
         lastId: Long,
         pageable: Pageable,
     ): List<QuizSolveContext>
+
+    @Query("select q.id from QuizSolveContext as q where q.userId = :userId")
+    fun findAllIdsByUserId(@Param("userId") userId: Long): List<Long>
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from QuizSolveContextQuiz as q where q.quizSolveContext.id in :ids")
+    fun deleteAllQuizsByContextIds(@Param("ids") ids: List<Long>)
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from QuizSolveContext as q where q.id in :ids")
+    fun deleteAllByContextIds(@Param("ids") ids: List<Long>)
 }
