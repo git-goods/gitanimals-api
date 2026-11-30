@@ -7,7 +7,7 @@ import java.time.Instant
 
 @AggregateRoot
 @Entity(name = "coupon")
-@Table(name = "coupon", indexes = [Index(columnList = "code")])
+@Table(name = "coupon", indexes = [Index(columnList = "code"), Index(columnList = "user_id")])
 class Coupon(
     @Id
     @Column(name = "id")

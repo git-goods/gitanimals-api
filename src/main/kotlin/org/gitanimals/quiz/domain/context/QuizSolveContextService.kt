@@ -95,8 +95,12 @@ class QuizSolveContextService(
 
     @Transactional
     fun deleteAllByUserId(userId: Long) {
-        val quizSolveContexts = quizSolveContextRepository.findAllByUserId(userId)
+        val ids = quizSolveContextRepository.findAllIdsByUserId(userId)
+        if (ids.isEmpty()) {
+            return
+        }
 
-        quizSolveContextRepository.deleteAll(quizSolveContexts)
+        quizSolveContextRepository.deleteAllQuizsByContextIds(ids)
+        quizSolveContextRepository.deleteAllByContextIds(ids)
     }
 }

@@ -42,7 +42,7 @@ class RefreshTokenFacade(
             userId
         } ?: throw AUTHORIZATION_EXCEPTION
 
-        val user = userService.getUserById(userId.toLong())
+        val user = userService.findUserById(userId.toLong()) ?: throw AUTHORIZATION_EXCEPTION
 
         return tokenManager.createToken(user)
     }
@@ -53,7 +53,7 @@ class RefreshTokenFacade(
         }
         val userId = tokenManager.getUserId(Token.from(token))
 
-        val user = userService.getUserById(userId)
+        val user = userService.findUserById(userId) ?: throw AUTHORIZATION_EXCEPTION
 
         return redisTemplate.execute {
             val refreshToken = RefreshToken.from(userId)

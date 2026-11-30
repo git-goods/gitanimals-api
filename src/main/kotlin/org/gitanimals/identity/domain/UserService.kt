@@ -158,7 +158,7 @@ class UserService(
     @Transactional
     @Retryable(ObjectOptimisticLockingFailureException::class)
     fun deleteUser(userId: Long) {
-        val user = getUserById(userId)
+        val user = findUserById(userId) ?: return
 
         userRepository.delete(user)
         eventPublisher.publishEvent(UserDeleted(userId))

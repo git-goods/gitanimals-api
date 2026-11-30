@@ -11,7 +11,7 @@ import org.gitanimals.quiz.domain.core.Level
 
 @Entity
 @AggregateRoot
-@Table(name = "quiz")
+@Table(name = "quiz", indexes = [Index(columnList = "user_id")])
 class Quiz(
     @Id
     @Column(name = "id")

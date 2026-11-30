@@ -187,6 +187,9 @@ internal class DeleteUserFacadeTest(
                 shouldThrowExactly<AuthorizationException> {
                     refreshTokenFacade.getTokenByRefreshToken(loginSecret, refreshToken)
                 }
+                shouldThrowExactly<AuthorizationException> {
+                    refreshTokenFacade.generateRefreshToken(loginSecret, token.withType())
+                }
             }
         }
 
