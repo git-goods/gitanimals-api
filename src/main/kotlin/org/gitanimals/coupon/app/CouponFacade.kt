@@ -6,8 +6,10 @@ import org.gitanimals.coupon.app.response.CouponUsedResponse
 import org.gitanimals.coupon.domain.Coupon
 import org.gitanimals.coupon.domain.CouponCodes
 import org.gitanimals.coupon.domain.CouponService
+import org.gitanimals.coupon.domain.Xmas2026Draw
 import org.rooftop.netx.api.SagaManager
 import org.springframework.stereotype.Service
+import java.time.Instant
 
 @Service
 class CouponFacade(
@@ -26,6 +28,13 @@ class CouponFacade(
 
         return when (CouponCodes.getByCode(code)) {
             CouponCodes.NEW_USER_BONUS_PET -> useBonusCoupon(token, code, dynamic)
+            CouponCodes.XMAS_2026,
+            CouponCodes.XMAS_2026_STAR_BONUS -> {
+                require(Xmas2026Draw.isOpen(Instant.now())) { "Event XMAS_2026 has ended" }
+                val picked = Xmas2026Draw.pick()
+                useBonusCoupon(token, code, picked)
+                CouponUsedResponse(picked)
+            }
         }
     }
 

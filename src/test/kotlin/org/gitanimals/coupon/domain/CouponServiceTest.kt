@@ -6,6 +6,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.equals.shouldBeEqual
 import io.kotest.matchers.should
+import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.DisplayName
 import org.springframework.boot.autoconfigure.domain.EntityScan
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
@@ -78,6 +79,31 @@ internal class CouponServiceTest(
 
                 shouldThrowWithMessage<IllegalArgumentException>("Duplicated coupon use request") {
                     couponService.useCoupon(userId, VALID_COUPON_CODE)
+                }
+            }
+        }
+
+        context("뽑은 펫과 유저 이름을 함께 받으면,") {
+            val userId = 1L
+
+            it("쿠폰에 함께 저장한다.") {
+                couponService.useCoupon(userId, "XMAS_2026", "POLAR_BEAR", "devxb")
+
+                couponRepository.findAllByUserId(userId).single().should {
+                    it.pet shouldBe "POLAR_BEAR"
+                    it.username shouldBe "devxb"
+                }
+            }
+        }
+
+        context("펫과 함께 이미 사용한 이벤트 쿠폰 코드가 들어오면,") {
+            val userId = 1L
+
+            it("쿠폰을 사용하지 않고, 예외를 던진다.") {
+                couponService.useCoupon(userId, "XMAS_2026", "GINGERBREAD", "devxb")
+
+                shouldThrowWithMessage<IllegalArgumentException>("Duplicated coupon use request") {
+                    couponService.useCoupon(userId, "XMAS_2026", "GINGERBREAD", "devxb")
                 }
             }
         }

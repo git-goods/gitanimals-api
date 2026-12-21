@@ -12,7 +12,7 @@ class CouponService(
 ) {
 
     @Transactional
-    fun useCoupon(userId: Long, code: String) {
+    fun useCoupon(userId: Long, code: String, pet: String? = null, username: String? = null) {
         require(
             CouponCodes.entries.find { it.name == code.uppercase() } != null
         ) { "Invalid coupon code \"$code\"" }
@@ -21,7 +21,7 @@ class CouponService(
             "Duplicated coupon use request"
         }
 
-        val coupon = Coupon.newCoupon(userId, code)
+        val coupon = Coupon.newCoupon(userId, code, pet, username)
         val idempotency = Idempotency(idempotencyId)
 
         couponRepository.save(coupon)

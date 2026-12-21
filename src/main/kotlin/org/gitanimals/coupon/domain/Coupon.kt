@@ -21,6 +21,12 @@ class Coupon(
 
     @Column(name = "used_at", columnDefinition = "TIMESTAMP(6)", nullable = false)
     val usedAt: Instant,
+
+    @Column(name = "pet", length = 50, nullable = true)
+    val pet: String? = null,
+
+    @Column(name = "username", length = 100, nullable = true)
+    val username: String? = null,
 ) {
 
     init {
@@ -29,12 +35,14 @@ class Coupon(
 
     companion object {
 
-        fun newCoupon(userId: Long, code: String): Coupon {
+        fun newCoupon(userId: Long, code: String, pet: String? = null, username: String? = null): Coupon {
             return Coupon(
                 id = IdGenerator.generate(),
                 userId = userId,
                 code = code,
                 usedAt = Instant.now(),
+                pet = pet,
+                username = username,
             )
         }
     }

@@ -14,7 +14,7 @@ class CouponUsedSagaHandler(
     fun handleCouponUsedStartSaga(sagaStartEvent: SagaStartEvent) {
         val couponUsed = sagaStartEvent.decodeEvent(CouponUsed::class)
 
-        couponService.useCoupon(couponUsed.userId, couponUsed.code)
+        couponService.useCoupon(couponUsed.userId, couponUsed.code, couponUsed.dynamic, couponUsed.username)
 
         sagaStartEvent.setNextEvent(couponUsed)
     }
