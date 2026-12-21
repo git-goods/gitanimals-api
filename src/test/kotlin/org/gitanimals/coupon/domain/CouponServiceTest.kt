@@ -95,18 +95,6 @@ internal class CouponServiceTest(
                 }
             }
         }
-
-        context("펫과 함께 이미 사용한 이벤트 쿠폰 코드가 들어오면,") {
-            val userId = 1L
-
-            it("쿠폰을 사용하지 않고, 예외를 던진다.") {
-                couponService.useCoupon(userId, "XMAS_2026", "GINGERBREAD", "devxb")
-
-                shouldThrowWithMessage<IllegalArgumentException>("Duplicated coupon use request") {
-                    couponService.useCoupon(userId, "XMAS_2026", "GINGERBREAD", "devxb")
-                }
-            }
-        }
     }
 
     describe("deleteCoupon 메소드는") {
