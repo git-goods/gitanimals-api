@@ -40,8 +40,15 @@ class CouponFacade(
 
     private fun useBonusCoupon(token: String, code: String, dynamic: String): CouponUsedResponse? {
         val user = identityApi.getUserByToken(token)
+        val userId = user.id.toLong()
 
-        sagaManager.startSync(CouponUsed(user.id.toLong(), user.username, code, dynamic))
+        // 사가 시작 전에 동기로 저장해야 중복 요청이 여기서 막힌다. 사가 안에서 저장하면 늦게 온 요청의 롤백이 먼저 저장된 쿠폰을 지운다.
+        couponService.useCoupon(userId, code, dynamic, user.username)
+        runCatching { sagaManager.startSync(CouponUsed(userId, user.username, code, dynamic)) }
+            .onFailure {
+                couponService.deleteCoupon(userId, code)
+                throw it
+            }
         return null
     }
 
