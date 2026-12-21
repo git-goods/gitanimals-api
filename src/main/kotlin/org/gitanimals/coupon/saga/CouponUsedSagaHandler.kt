@@ -12,11 +12,8 @@ class CouponUsedSagaHandler(
 
     @SagaStartListener(event = CouponUsed::class, successWith = SuccessWith.PUBLISH_COMMIT)
     fun handleCouponUsedStartSaga(sagaStartEvent: SagaStartEvent) {
-        val couponUsed = sagaStartEvent.decodeEvent(CouponUsed::class)
-
-        couponService.useCoupon(couponUsed.userId, couponUsed.code)
-
-        sagaStartEvent.setNextEvent(couponUsed)
+        // 쿠폰은 CouponFacade 가 사가 시작 전에 저장한다.
+        sagaStartEvent.setNextEvent(sagaStartEvent.decodeEvent(CouponUsed::class))
     }
 
     @SagaRollbackListener(event = CouponUsed::class)
