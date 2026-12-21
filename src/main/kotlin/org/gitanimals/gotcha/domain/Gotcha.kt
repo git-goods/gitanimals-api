@@ -1,7 +1,9 @@
 package org.gitanimals.gotcha.domain
 
+import org.gitanimals.core.instant
 import org.gitanimals.gotcha.core.AggregateRoot
 import org.gitanimals.gotcha.domain.response.GotchaResponse
+import java.time.Instant
 
 @AggregateRoot
 class Gotcha(
@@ -10,9 +12,10 @@ class Gotcha(
     private val capsules: List<Capsule>,
 ) {
 
-    fun countCapsulesByName(): Map<String, Int> = capsules.groupingBy { it.name }.eachCount()
+    internal fun countCapsulesByName(): Map<String, Int> = capsules.groupingBy { it.name }.eachCount()
 
-    fun random(point: Long): GotchaResponse {
+    fun random(point: Long, now: Instant = instant()): GotchaResponse {
+        require(type.endAt == null || !now.isAfter(type.endAt)) { "Gotcha ${type.name} has ended" }
         require(point >= this.point) {
             "Not enough point \"$point\" <= \"${this.point}\""
         }

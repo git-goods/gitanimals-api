@@ -9,34 +9,19 @@ enum class GotchaType(
     val endAt: Instant? = null,
 ) {
 
-    DEFAULT(1000L) {
-
-        override fun createGotcha(): Gotcha = Gotcha(this, this.point, getCapsules())
-
-        private fun getCapsules(): List<Capsule> {
-            val capsules = mutableListOf<Capsule>()
-            capsuleAndRatios.forEach { capsule ->
-                val count = max(1, (capsule.ratio * 1000).toInt())
-                repeat(count) { capsules.add(capsule) }
-            }
-            return capsules
-        }
-    },
+    DEFAULT(1000L),
 
     // 크리스마스 2026 이벤트 추가 뽑기. 무료 쿠폰(XMAS_2026)과 같은 펫·확률이고, 2026-12-31 23:59:59 KST 에 닫힌다.
-    XMAS_2026(2000L, Instant.parse("2026-12-31T14:59:59Z")) {
-
-        override fun createGotcha(): Gotcha = Gotcha(this, this.point, getCapsules())
-
-        private fun getCapsules(): List<Capsule> = xmas2026CapsuleAndRatios.flatMap { capsule ->
-            List((capsule.ratio * 1000).roundToInt()) { capsule }
-        }
-    },
+    XMAS_2026(2000L, Instant.parse("2026-12-31T14:59:59Z")),
     ;
 
-    abstract fun createGotcha(): Gotcha
+    fun createGotcha(): Gotcha = Gotcha(this, point, fillCapsules())
 
-    fun isOpen(now: Instant): Boolean = endAt == null || !now.isAfter(endAt)
+    // 확률 1.0 을 캡슐 1000개로 펼친다. 확률이 아무리 낮아도 캡슐 1개는 넣는다.
+    private fun fillCapsules(): List<Capsule> = when (this) {
+        DEFAULT -> capsuleAndRatios
+        XMAS_2026 -> xmas2026CapsuleAndRatios
+    }.flatMap { capsule -> List(max(1, (capsule.ratio * 1000).roundToInt())) { capsule } }
 
     private companion object {
         private val xmas2026CapsuleAndRatios = listOf(
