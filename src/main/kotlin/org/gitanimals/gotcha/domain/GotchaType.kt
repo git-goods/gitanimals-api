@@ -1,9 +1,12 @@
 package org.gitanimals.gotcha.domain
 
+import java.time.Instant
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 enum class GotchaType(
     val point: Long,
+    val endAt: Instant? = null,
 ) {
 
     DEFAULT(1000L) {
@@ -19,11 +22,31 @@ enum class GotchaType(
             return capsules
         }
     },
+
+    // 크리스마스 2026 이벤트 추가 뽑기. 무료 쿠폰(XMAS_2026)과 같은 펫·확률이고, 2026-12-31 23:59:59 KST 에 닫힌다.
+    XMAS_2026(2000L, Instant.parse("2026-12-31T14:59:59Z")) {
+
+        override fun createGotcha(): Gotcha = Gotcha(this, this.point, getCapsules())
+
+        private fun getCapsules(): List<Capsule> = xmas2026CapsuleAndRatios.flatMap { capsule ->
+            List((capsule.ratio * 1000).roundToInt()) { capsule }
+        }
+    },
     ;
 
     abstract fun createGotcha(): Gotcha
 
+    fun isOpen(now: Instant): Boolean = endAt == null || !now.isAfter(endAt)
+
     private companion object {
+        private val xmas2026CapsuleAndRatios = listOf(
+            Capsule.of("GINGERBREAD", 0.5),
+            Capsule.of("GINGERBREAD_SMILE", 0.3),
+            Capsule.of("GINGERBREAD_DOT", 0.15),
+            Capsule.of("GINGERBREAD_ICING", 0.04),
+            Capsule.of("POLAR_BEAR", 0.01),
+        )
+
         private val capsuleAndRatios = listOf(
             Capsule.of("GOOSE", 1.0),
             Capsule.of("GOOSE_SUNGLASSES", 0.05),
