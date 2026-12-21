@@ -1,5 +1,7 @@
 package org.gitanimals.coupon.domain
 
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Sort
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -47,4 +49,13 @@ class CouponService(
     fun getCouponsByUserId(userId: Long): List<Coupon> {
         return couponRepository.findAllByUserId(userId)
     }
+
+    fun getRecentEventCoupons(codes: List<String>, limit: Int): List<Coupon> =
+        couponRepository.findAllByCodeIn(codes, PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "usedAt")))
+
+    fun countEventPets(codes: List<String>): Map<String, Long> =
+        couponRepository.countByPet(codes).filter { it.pet != null }.associate { it.pet!! to it.count }
+
+    fun getEventCouponsByUsername(codes: List<String>, username: String): List<Coupon> =
+        couponRepository.findAllByCodeInAndUsername(codes, username)
 }

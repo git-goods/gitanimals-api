@@ -54,9 +54,27 @@ class CouponFacade(
             }
     }
 
+    fun getRecentEventCoupons(eventCode: String, limit: Int): List<Coupon> =
+        couponService.getRecentEventCoupons(eventCodes(eventCode), limit.coerceIn(1, MAX_RECENT))
+
+    fun countEventPets(eventCode: String): Map<String, Long> =
+        couponService.countEventPets(eventCodes(eventCode))
+
+    fun getEventCouponsByUsername(eventCode: String, username: String): List<Coupon> =
+        couponService.getEventCouponsByUsername(eventCodes(eventCode), username)
+
+    private fun eventCodes(eventCode: String): List<String> {
+        require(eventCode == Xmas2026Draw.EVENT_CODE) { "Unknown event $eventCode" }
+        return Xmas2026Draw.CODES
+    }
+
     fun getUsedCoupons(): List<Coupon> {
         val userId = internalAuth.getUserId()
 
         return couponService.getCouponsByUserId(userId)
+    }
+
+    private companion object {
+        const val MAX_RECENT = 50
     }
 }

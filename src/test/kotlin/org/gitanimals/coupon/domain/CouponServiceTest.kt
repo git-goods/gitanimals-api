@@ -7,12 +7,14 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.equals.shouldBeEqual
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
+import org.gitanimals.coupon.core.IdGenerator
 import org.junit.jupiter.api.DisplayName
 import org.springframework.boot.autoconfigure.domain.EntityScan
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.TestPropertySource
+import java.time.Instant
 
 
 @DataJpaTest
@@ -126,9 +128,40 @@ internal class CouponServiceTest(
             }
         }
     }
+
+    describe("이벤트 조회 메소드는") {
+        fun saveDraw(userId: Long, username: String, code: String, pet: String, usedAt: String) =
+            couponRepository.save(
+                Coupon(IdGenerator.generate(), userId, code, Instant.parse(usedAt), pet, username)
+            )
+
+        beforeEach {
+            saveDraw(1L, "devxb", "XMAS_2026", "POLAR_BEAR", "2026-12-24T00:00:00Z")
+            saveDraw(1L, "devxb", "XMAS_2026_STAR_BONUS", "GINGERBREAD", "2026-12-24T00:01:00Z")
+            saveDraw(2L, "sumi", "XMAS_2026", "GINGERBREAD", "2026-12-24T00:02:00Z")
+            couponRepository.save(Coupon(IdGenerator.generate(), 3L, VALID_COUPON_CODE, Instant.parse("2026-12-24T00:03:00Z")))
+        }
+
+        it("getRecentEventCoupons 는 두 코드를 합쳐 최신순으로 limit 개를 반환한다") {
+            couponService.getRecentEventCoupons(XMAS_CODES, 2).map { it.username to it.pet } shouldBe listOf(
+                "sumi" to "GINGERBREAD",
+                "devxb" to "GINGERBREAD",
+            )
+        }
+
+        it("countEventPets 는 두 코드를 합쳐 펫별 수를 반환한다") {
+            couponService.countEventPets(XMAS_CODES) shouldBe mapOf("POLAR_BEAR" to 1L, "GINGERBREAD" to 2L)
+        }
+
+        it("getEventCouponsByUsername 은 그 유저의 두 코드 결과를 반환한다") {
+            couponService.getEventCouponsByUsername(XMAS_CODES, "devxb").map { it.pet }.toSet() shouldBe
+                setOf("POLAR_BEAR", "GINGERBREAD")
+        }
+    }
 }) {
 
     companion object {
+        private val XMAS_CODES = listOf("XMAS_2026", "XMAS_2026_STAR_BONUS")
         private const val VALID_COUPON_CODE = "NEW_USER_BONUS_PET"
     }
 }

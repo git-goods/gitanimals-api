@@ -64,4 +64,16 @@ internal class CouponFacadeTest : DescribeSpec({
             verify { couponService.useCoupon(1L, "NEW_USER_BONUS_PET", "CAT", "devxb") }
         }
     }
+
+    describe("이벤트 조회는") {
+        it("XMAS_2026 이벤트를 두 쿠폰 코드로 조회하고 limit 은 50 을 넘지 않는다") {
+            facade.getRecentEventCoupons("XMAS_2026", 1000)
+
+            verify { couponService.getRecentEventCoupons(listOf("XMAS_2026", "XMAS_2026_STAR_BONUS"), 50) }
+        }
+
+        it("모르는 이벤트 코드는 거절한다") {
+            shouldThrow<IllegalArgumentException> { facade.countEventPets("NEW_USER_BONUS_PET") }
+        }
+    }
 })

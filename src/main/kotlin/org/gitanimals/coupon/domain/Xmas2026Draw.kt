@@ -5,6 +5,11 @@ import kotlin.random.Random
 
 object Xmas2026Draw {
 
+    const val EVENT_CODE = "XMAS_2026"
+
+    // 본 뽑기와 스타 보너스는 한 이벤트로 센다.
+    val CODES: List<String> = listOf(CouponCodes.XMAS_2026.name, CouponCodes.XMAS_2026_STAR_BONUS.name)
+
     // 2026-12-31 23:59:59 KST
     val END_AT: Instant = Instant.parse("2026-12-31T14:59:59Z")
 
