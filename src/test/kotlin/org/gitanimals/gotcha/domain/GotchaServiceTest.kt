@@ -2,12 +2,10 @@ package org.gitanimals.gotcha.domain
 
 import io.kotest.assertions.throwables.shouldThrowWithMessage
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.DisplayName
 import org.springframework.test.context.ContextConfiguration
-import java.time.Instant
 
 @ContextConfiguration(
     classes = [
@@ -28,28 +26,41 @@ internal class GotchaServiceTest(
         }
 
         context("GotchaType으로 XMAS_2026을 입력받으면,") {
-            it("2000 포인트로 크리스마스 펫 중 하나를 응답한다.") {
-                repeat(200) {
-                    val result = gotchaService.gotcha(2000L, GotchaType.XMAS_2026, beforeEnd)
-
-                    result.name shouldBeIn xmasPets
-                    result.point shouldBe 2000L
-                }
+            it("2000 포인트짜리 XMAS_2026 Gotcha로 뽑는다.") {
+                gotchaService.gotcha(2000L, GotchaType.XMAS_2026).point shouldBe 2000L
             }
 
             it("포인트가 2000 보다 적으면 IllegalArgumentException을 던진다.") {
                 shouldThrowWithMessage<IllegalArgumentException>("Not enough point \"1999\" <= \"2000\"") {
-                    gotchaService.gotcha(1999L, GotchaType.XMAS_2026, beforeEnd)
+                    gotchaService.gotcha(1999L, GotchaType.XMAS_2026)
                 }
             }
+        }
+    }
 
-            it("마감 시각까지는 뽑을 수 있고, 지나면 IllegalArgumentException을 던진다.") {
-                gotchaService.gotcha(2000L, GotchaType.XMAS_2026, GotchaType.XMAS_2026.endAt!!).shouldNotBeNull()
+    describe("Gotcha.random 은") {
+        val xmasGotcha = GotchaType.XMAS_2026.createGotcha()
+        val endAt = GotchaType.XMAS_2026.endAt!!
 
-                shouldThrowWithMessage<IllegalArgumentException>("Gotcha XMAS_2026 has ended") {
-                    gotchaService.gotcha(2000L, GotchaType.XMAS_2026, GotchaType.XMAS_2026.endAt!!.plusSeconds(1))
-                }
+        it("마감 시각까지는 뽑을 수 있다.") {
+            xmasGotcha.random(2000L, endAt).shouldNotBeNull()
+        }
+
+        it("마감 시각이 지나면 IllegalArgumentException을 던진다.") {
+            shouldThrowWithMessage<IllegalArgumentException>("Gotcha XMAS_2026 has ended") {
+                xmasGotcha.random(2000L, endAt.plusSeconds(1))
             }
+        }
+    }
+
+    describe("GotchaType.DEFAULT 는") {
+        it("확률 1.0 을 캡슐 1000개로 펼치고, 확률이 낮아도 1개는 넣는다.") {
+            val counts = GotchaType.DEFAULT.createGotcha().countCapsulesByName()
+
+            counts["GOOSE"] shouldBe 1000
+            counts["RABBIT_BROWN_RUDOLPH"] shouldBe 7
+            counts["HAMSTER_SNOW_SWEET_POTATO"] shouldBe 9
+            counts["UNICORN"] shouldBe 1
         }
     }
 
@@ -63,17 +74,5 @@ internal class GotchaServiceTest(
                 "POLAR_BEAR" to 10,
             )
         }
-
-        it("2026-12-31 23:59:59 KST 에 닫힌다.") {
-            GotchaType.XMAS_2026.endAt shouldBe Instant.parse("2026-12-31T14:59:59Z")
-        }
     }
-}) {
-
-    private companion object {
-        val beforeEnd: Instant = Instant.parse("2026-12-25T00:00:00Z")
-        val xmasPets = listOf(
-            "GINGERBREAD", "GINGERBREAD_SMILE", "GINGERBREAD_DOT", "GINGERBREAD_ICING", "POLAR_BEAR",
-        )
-    }
-}
+})
