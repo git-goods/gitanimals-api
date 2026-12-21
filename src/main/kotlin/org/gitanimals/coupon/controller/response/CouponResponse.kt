@@ -11,6 +11,7 @@ data class CouponResponse(
     val code: String,
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     val usedAt: LocalDateTime,
+    val pet: String?,
 ) {
 
     companion object {
@@ -20,6 +21,7 @@ data class CouponResponse(
                 userId = coupon.userId.toString(),
                 code = coupon.code,
                 usedAt = LocalDateTime.ofInstant(coupon.usedAt, ZoneOffset.UTC),
+                pet = coupon.pet,
             )
     }
 }

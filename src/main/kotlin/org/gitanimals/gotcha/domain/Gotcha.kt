@@ -10,6 +10,8 @@ class Gotcha(
     private val capsules: List<Capsule>,
 ) {
 
+    fun countCapsulesByName(): Map<String, Int> = capsules.groupingBy { it.name }.eachCount()
+
     fun random(point: Long): GotchaResponse {
         require(point >= this.point) {
             "Not enough point \"$point\" <= \"${this.point}\""
