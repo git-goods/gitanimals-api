@@ -7,12 +7,14 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.throwables.shouldThrowWithMessage
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
 import io.mockk.every
 import org.gitanimals.core.IdGenerator
 import org.gitanimals.core.auth.UserEntryPoint
 import org.gitanimals.core.filter.MDCFilter.Companion.TRACE_ID
 import org.gitanimals.core.filter.MDCFilter.Companion.USER_ENTRY_POINT
 import org.gitanimals.core.filter.MDCFilter.Companion.USER_ID
+import org.gitanimals.gotcha.app.event.GotchaDrawn
 import org.gitanimals.gotcha.app.response.UserResponse
 import org.gitanimals.gotcha.domain.GotchaService
 import org.gitanimals.gotcha.domain.GotchaType
@@ -21,10 +23,12 @@ import org.junit.jupiter.api.DisplayName
 import org.rooftop.netx.meta.EnableSaga
 import org.slf4j.MDC
 import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.context.event.EventListener
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.TestPropertySource
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.seconds
 
 @EnableSaga
@@ -36,6 +40,7 @@ import kotlin.time.Duration.Companion.seconds
         GotchaService::class,
         GotchaFacadeV3::class,
         DropRateCache::class,
+        GotchaDrawnCapture::class,
     ]
 )
 @EntityScan("org.gitanimals.gotcha")
@@ -45,12 +50,14 @@ import kotlin.time.Duration.Companion.seconds
 internal class GotchaFacadeV3Test(
     private val sagaCapture: SagaCapture,
     private val gotchaFacadeV3: GotchaFacadeV3,
+    private val drawnCapture: GotchaDrawnCapture,
     @MockkBean(relaxed = true) private val userApi: UserApi,
     @MockkBean(relaxed = true) private val renderApi: RenderApi,
 ) : DescribeSpec({
 
     beforeEach {
         sagaCapture.clear()
+        drawnCapture.events.clear()
         MDC.put(USER_ID, richUser.id)
         MDC.put(TRACE_ID, IdGenerator.generate().toString())
         MDC.put(USER_ENTRY_POINT, UserEntryPoint.GITHUB.name)
@@ -79,6 +86,30 @@ internal class GotchaFacadeV3Test(
             it("IllegalArgumentException을 던진다.") {
                 shouldThrowWithMessage<IllegalArgumentException>("Not enough point \"0\" <= \"1000\"") {
                     gotchaFacadeV3.gotcha("token", GotchaType.DEFAULT, 1)
+                }
+            }
+        }
+
+        context("gotcha 에 성공하면,") {
+            every { userApi.getUserByToken(any()) } returns richUser
+            every { renderApi.addPersonas(any(), any()) } returns listOf(addPersonaResponse, addPersonaResponse)
+
+            it("유저와 뽑은 펫을 담은 GotchaDrawn 이벤트를 발행한다.") {
+                val gotchaResponse = gotchaFacadeV3.gotcha("token", GotchaType.DEFAULT, 2)
+
+                val event = drawnCapture.events.single()
+                event.userId shouldBe 1L
+                event.username shouldBe "rich_guy"
+                event.type shouldBe "DEFAULT"
+                event.pets shouldBe gotchaResponse.map { it.name }
+            }
+
+            it("이벤트 처리가 실패해도 gotcha 는 성공한다.") {
+                drawnCapture.fail = true
+                try {
+                    gotchaFacadeV3.gotcha("token", GotchaType.DEFAULT, 2).shouldNotBeNull()
+                } finally {
+                    drawnCapture.fail = false
                 }
             }
         }
@@ -144,5 +175,19 @@ internal class GotchaFacadeV3Test(
         private val poorUser = UserResponse("1", "poor_guy", "0", "image-url.png")
         private val addPersonaResponse =
             RenderApi.PersonaResponse("1", "GOOSE", "1", true, "0.1")
+    }
+}
+
+internal class GotchaDrawnCapture {
+
+    val events: MutableList<GotchaDrawn> = CopyOnWriteArrayList()
+
+    @Volatile
+    var fail = false
+
+    @EventListener
+    fun on(event: GotchaDrawn) {
+        events.add(event)
+        if (fail) throw IllegalStateException("for test")
     }
 }
