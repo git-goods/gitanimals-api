@@ -30,6 +30,12 @@ class CouponService(
         idempotencyRepository.save(idempotency)
     }
 
+    // 이벤트 포인트 뽑기 기록. 여러 번 뽑을 수 있어 중복 사용 검사를 하지 않는다.
+    @Transactional
+    fun recordEventDraw(userId: Long, username: String, code: String, pet: String) {
+        couponRepository.save(Coupon.newCoupon(userId, code, pet, username))
+    }
+
     @Transactional
     fun deleteCoupon(userId: Long, code: String) {
         val idempotencyId = "$userId:$code"

@@ -5,7 +5,9 @@ import org.gitanimals.core.TraceIdContextRollback
 import org.gitanimals.core.filter.MDCFilter.Companion.TRACE_ID
 import org.gitanimals.core.filter.MDCFilter.Companion.USER_ENTRY_POINT
 import org.gitanimals.core.filter.MDCFilter.Companion.USER_ID
+import org.gitanimals.gotcha.app.event.GotchaDrawn
 import org.gitanimals.gotcha.app.response.GotchaResponseV3
+import org.gitanimals.gotcha.app.response.UserResponse
 import org.gitanimals.gotcha.domain.DropRateClient
 import org.gitanimals.gotcha.domain.GotchaService
 import org.gitanimals.gotcha.domain.GotchaType
@@ -13,6 +15,7 @@ import org.gitanimals.gotcha.domain.response.GotchaResponse
 import org.rooftop.netx.api.*
 import org.slf4j.LoggerFactory
 import org.slf4j.MDC
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 
 @Service
@@ -22,6 +25,7 @@ class GotchaFacadeV3(
     private val userApi: UserApi,
     private val renderApi: RenderApi,
     private val dropRateClient: DropRateClient,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     private val logger = LoggerFactory.getLogger(this::class.simpleName)
@@ -49,6 +53,7 @@ class GotchaFacadeV3(
                 val user = userApi.getUserByToken(token)
                 val count = context.decodeContext("count", Int::class)
                 context.set("user", user)
+                context.set("type", gotchaTypeName)
 
                 val gotchaType = GotchaType.valueOf(gotchaTypeName)
 
@@ -100,6 +105,12 @@ class GotchaFacadeV3(
                     gotchaResponses[i].id = personaIds[i]
                 }
 
+                publishDrawn(
+                    context.decodeContext("user", UserResponse::class),
+                    context.decodeContext("type", String::class),
+                    gotchaResponses,
+                )
+
                 gotchaResponses.map {
                     GotchaResponseV3(
                         name = it.name,
@@ -107,6 +118,15 @@ class GotchaFacadeV3(
                     )
                 }
             })
+    }
+
+    // 뽑기는 이미 끝났으니 이벤트 처리가 실패해도 뽑기 결과는 그대로 돌려준다.
+    private fun publishDrawn(user: UserResponse, type: String, gotchaResponses: List<GotchaResponse>) {
+        runCatching {
+            eventPublisher.publishEvent(
+                GotchaDrawn(user.id.toLong(), user.username, type, gotchaResponses.map { it.name })
+            )
+        }.onFailure { logger.warn("Fail to publish GotchaDrawn. type: $type", it) }
     }
 
     private class GotchaResponsesOrchestrate(

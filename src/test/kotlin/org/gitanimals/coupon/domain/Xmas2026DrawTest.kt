@@ -22,6 +22,16 @@ internal class Xmas2026DrawTest : DescribeSpec({
         }
     }
 
+    describe("POINT_CODE 는") {
+        it("이벤트 조회 코드에 들어 있다") {
+            (Xmas2026Draw.POINT_CODE in Xmas2026Draw.CODES) shouldBe true
+        }
+
+        it("쿠폰으로 쓸 수 없다") {
+            CouponCodes.entries.none { it.name == Xmas2026Draw.POINT_CODE } shouldBe true
+        }
+    }
+
     describe("isOpen 은") {
         it("KST 12/31 23:59:59 까지 true") {
             Xmas2026Draw.isOpen(Instant.parse("2026-12-31T14:59:59Z")) shouldBe true

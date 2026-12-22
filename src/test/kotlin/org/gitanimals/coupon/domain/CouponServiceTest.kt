@@ -129,6 +129,16 @@ internal class CouponServiceTest(
         }
     }
 
+    describe("recordEventDraw 메소드는") {
+        it("같은 유저가 여러 번 뽑아도 모두 남기고 중복 사용 기록은 만들지 않는다") {
+            couponService.recordEventDraw(1L, "devxb", "XMAS_2026_POINTS", "GINGERBREAD")
+            couponService.recordEventDraw(1L, "devxb", "XMAS_2026_POINTS", "POLAR_BEAR")
+
+            couponRepository.findAllByUserId(1L).map { it.pet } shouldBe listOf("GINGERBREAD", "POLAR_BEAR")
+            idempotencyRepository.findAll() shouldHaveSize 0
+        }
+    }
+
     describe("이벤트 조회 메소드는") {
         fun saveDraw(userId: Long, username: String, code: String, pet: String, usedAt: String) =
             couponRepository.save(
